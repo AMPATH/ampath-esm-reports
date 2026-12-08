@@ -25,7 +25,7 @@ export async function getMoh710(params: Moh710Params): Promise<any> {
     endDate: params.endDate || '',
   });
   try {
-    const response = await openmrsFetch(url);
+    const response = await openmrsFetch(url, { credentials: 'include' });
 
     if (!response.ok) {
       const errorText = await response.text();
