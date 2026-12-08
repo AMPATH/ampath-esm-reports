@@ -61,9 +61,9 @@ export async function getOdooInventoryReport(
   slug: OdooInventoryReportSlug,
   params: OdooInventoryReportParams,
 ): Promise<OdooInventoryReport> {
-  // Odoo routes are registered under /etl on the ETL server, unlike the
-  // report routes at its root; etlBaseUrl points at that root.
-  const url = await buildEtlUrl(`etl/odoo/inventory/reports/${slug}`, {
+  // Served at <etlBaseUrl>/odoo/inventory/reports/<slug>, beside the report
+  // routes (e.g. <etlBaseUrl>/moh-643-report); the gateway maps both.
+  const url = await buildEtlUrl(`odoo/inventory/reports/${slug}`, {
     company_external_id: params.companyExternalId,
     date_from: params.dateFrom,
     date_to: params.dateTo,
