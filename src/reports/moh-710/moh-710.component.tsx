@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ReportFiltersComponent, type ReportPeriod } from '../../common/report-filters';
-import { showReportError } from '../../common/report-error';
+import { showReportError, showReportWarning } from '../../common/report-error';
 import { hasReportData, ReportPlaceholder, useGeneratedLocation } from '../../common/report-placeholder';
 
 import styles from './moh-710.scss';
@@ -9,6 +9,12 @@ import classNames from 'classnames';
 import { formatDate, useSession } from '@openmrs/esm-framework';
 import dayjs from 'dayjs';
 import { getMoh710 } from '../../resources/moh-710.resource';
+import {
+  getOdooInventoryReport,
+  indexLinesByCode,
+  type OdooInventoryLine,
+} from '../../resources/odoo-inventory-report.resource';
+import Moh710Logistics from './moh-710-logistics.component';
 import { ReportSkeleton } from '../../common/report-skeleton';
 import { ReportPage } from '../../common/report-page';
 
@@ -31,9 +37,18 @@ const Moh710Report: React.FC = () => {
   const [endDate, setEndDate] = useState<string>(() => {
     return sessionStorage.getItem('moh710EndDate') || '';
   });
+  /* Section B stock from Odoo, kept alongside the ETL figures */
+  const [stockLines, setStockLines] = useState<Record<string, OdooInventoryLine>>(() => {
+    const saved = sessionStorage.getItem('moh710Stock');
+    return saved ? JSON.parse(saved) : {};
+  });
   useEffect(() => {
     sessionStorage.setItem('moh710Data', JSON.stringify(moh710Data));
   }, [moh710Data]);
+
+  useEffect(() => {
+    sessionStorage.setItem('moh710Stock', JSON.stringify(stockLines));
+  }, [stockLines]);
 
   useEffect(() => {
     sessionStorage.setItem('moh710StartDate', startDate);
@@ -64,16 +79,34 @@ const Moh710Report: React.FC = () => {
       startDate,
       endDate,
     };
-    try {
-      const data = await getMoh710(params);
-      const flatData = Object.assign({}, ...data.result);
-      setMoh710Data(flatData);
-      markGenerated(params.locationUuids);
-      setIsLoading(false);
-    } catch (error) {
-      setIsLoading(false);
-      showReportError('the MOH-710 report', error);
+    /* Doses administered come from the ETL, Section B stock from Odoo. The
+       ETL result decides whether the report generated; without Odoo the
+       stock rows stay blank. */
+    const [etl, stock] = await Promise.allSettled([
+      getMoh710(params),
+      getOdooInventoryReport('moh710-logistics', {
+        companyExternalId: params.locationUuids,
+        dateFrom: startDate,
+        dateTo: endDate,
+      }),
+    ]);
+
+    if (stock.status === 'fulfilled') {
+      setStockLines(indexLinesByCode(stock.value));
+    } else {
+      setStockLines({});
     }
+
+    if (etl.status === 'fulfilled') {
+      setMoh710Data(Object.assign({}, ...(etl.value?.result ?? [])));
+      markGenerated(params.locationUuids);
+      if (stock.status === 'rejected') {
+        showReportWarning('MOH-710 stock figures unavailable from Odoo', stock.reason);
+      }
+    } else {
+      showReportError('the MOH-710 report', etl.reason);
+    }
+    setIsLoading(false);
   };
 
   const navigateTo510Register = (indicator: string) => {
@@ -543,286 +576,7 @@ const Moh710Report: React.FC = () => {
               </table>
             </div>
           </div>
-          <div className={styles.container}>
-            <p className={styles.title}>Section B Logistics Dose Balance</p>
-            <div className={styles.tableContainer}>
-              <table className={classNames(`${styles.table}`, `${styles.tableBordered}`, `${styles.tableStriped}`)}>
-                <thead>
-                  <tr>
-                    <th></th>
-                    <th>Value</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>BCG doses in stock at the beginning of the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>BCG doses received within the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>BCG doses remaining at the end Month</td>
-                    <td></td>
-                  </tr>
-
-                  <tr>
-                    <td>OPV doses in stock at the beginning of the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>OPV doses received within the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>OPV doses remaining at the end Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>IPV doses in stock at the beginning of the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>IPV doses received within the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>IPV doses remaining at the end Month</td>
-                    <td></td>
-                  </tr>
-
-                  <tr>
-                    <td>DPT+HIB+HEP B doses in stock at the beginning of the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>DPT+HIB+HEP B doses received within the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>DPT+HIB+HEP B doses remaining at the end Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Pneumococal doses in stock at the beginning of the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Pneumococal doses received within the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Pneumococal doses remaining at the end Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Rotavirus doses in stock at the beginning of the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Rotavirus doses received within the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Rotavirus doses remaining at the end Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Measles doses in stock at the beginning of the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Measles doses received within the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Measles doses remaining at the end Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>TCV doses in stock at the beginning of the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>TCV doses received within the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>TCV doses remaining at the end Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Yellow Fever doses in stock at the beginning of the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Yellow Fever doses received within the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Yellow Fever doses remaining at the end Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Tetanus Toxoid doses in stock at the beginning of the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Tetanus Toxoid doses received within the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Tetanus Toxoid doses remaining at the end Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Vitamin A 100,000 IU caps in stock at the beginning of the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Vitamin A 100,000 IU caps received within the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Vitamin A 100,000 IU caps remaining at the end Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Vitamin A 200,000 IU caps in stock at the beginning of the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Vitamin A 200,000 IU caps received within the Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Vitamin A 200,000 IU caps remaining at the end Month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Total BCG doses stocked in the month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Total Tetanus Toxoid doses used in the month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Total BCG doses wasted in the month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>BCG Wastage Rate (WR)</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Total OPV doses stocked in the month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Total OPV Toxoid doses used in the month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Total OPV doses wasted in the month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>OPV Wastage Rate (WR)</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Total IPV doses stocked in the month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Total IPV Toxoid doses used in the month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Total IPV doses wasted in the month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>IPV Wastage Rate (WR)</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Total DPT+HiB+HEP B doses stocked in the month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Total DPT+HiB+HEP B Toxoid doses used in the month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Total DPT+HiB+HEP B doses wasted in the month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>DPT+HiB+HEP B Wastage Rate (WR)</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Total Pneumococal doses stocked in the month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Total Pneumococal Toxoid doses used in the month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Total Pneumococal doses wasted in the month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Pneumococal Wastage Rate (WR)</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Total TCV doses stocked in the month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Total TCV Toxoid doses used in the month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>Total TCV doses wasted in the month</td>
-                    <td></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <div className={styles.container}>
-            <p className={styles.title}>Section B: HPV Logistics Dose Balance</p>
-            <div className={styles.tableContainer}>
-              <table className={classNames(`${styles.table}`, `${styles.tableBordered}`, `${styles.tableStriped}`)}>
-                <thead>
-                  <tr>
-                    <th></th>
-                    <th>Value</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>[A]Doses in stock at the beginning of the month</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>[E]Doses used in the month[C-D]</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>[D]Doses remaining at the end of the month</td>
-                    <td></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <Moh710Logistics stockLines={stockLines} etlData={moh710Data} />
 
           <div className={styles.signOff}>
             <span>

@@ -4,13 +4,20 @@ import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 
 import { ReportFiltersComponent, type ReportPeriod, useRestorePeriod } from '../../common/report-filters';
-import { showReportError } from '../../common/report-error';
+import { showReportError, showReportWarning } from '../../common/report-error';
 import { hasReportData, ReportPlaceholder } from '../../common/report-placeholder';
 import { ReportSkeleton } from '../../common/report-skeleton';
 import { ReportPage } from '../../common/report-page';
 import { getMoh643 } from '../../resources/moh-643.resource';
+import {
+  getOdooInventoryReport,
+  indexLinesByCode,
+  toQty,
+  type OdooInventoryCompany,
+  type OdooInventoryLine,
+} from '../../resources/odoo-inventory-report.resource';
 
-import { COMMODITY_ROWS, STOCK_COLUMNS } from './moh-643.rows';
+import { COMMODITY_ROWS, STOCK_COLUMNS, type StockColumn } from './moh-643.rows';
 import styles from './moh-643.scss';
 
 interface ClickCellProps {
@@ -32,9 +39,15 @@ const ClickCell: React.FC<ClickCellProps> = ({ value, indicator, label, onOpen }
   );
 };
 
+const StockCell: React.FC<{ value: number | null; title?: string }> = ({ value, title }) => (
+  <td title={title}>{value ?? ''}</td>
+);
+
 const Moh643Component: React.FC = () => {
   const [moh643Data, setMoh643Data] = useState<Record<string, any>>({});
-  const isReportGenerated = hasReportData(moh643Data);
+  const [stockLines, setStockLines] = useState<Record<string, OdooInventoryLine>>({});
+  const [stockCompany, setStockCompany] = useState<OdooInventoryCompany | null>(null);
+  const isReportGenerated = hasReportData(moh643Data) || hasReportData(stockLines);
   const [isLoading, setIsLoading] = useState(false);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -53,19 +66,41 @@ const Moh643Component: React.FC = () => {
     setStartDate(startDate);
     setEndDate(endDate);
 
-    try {
-      const data = await getMoh643({
-        locationUuids: locationUuids || '',
-        startDate,
-        endDate,
-      });
-      const rows = Array.isArray(data?.result) ? data.result : [];
+    /* Test counts come from the ETL, stock from Odoo. Either can fail on its
+       own; the form shows whatever arrived rather than nothing. */
+    const [etl, stock] = await Promise.allSettled([
+      getMoh643({ locationUuids: locationUuids || '', startDate, endDate }),
+      getOdooInventoryReport('moh643b', {
+        companyExternalId: locationUuids || '',
+        dateFrom: startDate,
+        dateTo: endDate,
+      }),
+    ]);
+
+    if (etl.status === 'fulfilled') {
+      const rows = Array.isArray(etl.value?.result) ? etl.value.result : [];
       setMoh643Data(Object.assign({}, ...rows));
-    } catch (error) {
-      showReportError('the MOH-643 report', error);
-    } finally {
-      setIsLoading(false);
+    } else {
+      setMoh643Data({});
     }
+
+    if (stock.status === 'fulfilled') {
+      setStockLines(indexLinesByCode(stock.value));
+      setStockCompany(stock.value?.company ?? null);
+    } else {
+      setStockLines({});
+      setStockCompany(null);
+    }
+
+    if (etl.status === 'rejected' && stock.status === 'rejected') {
+      showReportError('the MOH-643 report', etl.reason);
+    } else if (etl.status === 'rejected') {
+      showReportWarning('MOH-643 test counts unavailable', etl.reason);
+    } else if (stock.status === 'rejected') {
+      showReportWarning('MOH-643 stock figures unavailable from Odoo', stock.reason);
+    }
+
+    setIsLoading(false);
   };
 
   useRestorePeriod(fetchMoh643ReportData);
@@ -80,6 +115,33 @@ const Moh643Component: React.FC = () => {
       from: 'moh-643',
     });
     navigate(`/moh-643-register?${params.toString()}`);
+  };
+
+  const renderCell = (column: StockColumn, slug: string | undefined, rowLabel: string, stock?: OdooInventoryLine) => {
+    const { source } = column;
+
+    if (source.kind === 'none') {
+      return <td key={column.key}></td>;
+    }
+
+    const odooValue = 'field' in source ? toQty(stock?.[source.field]) : null;
+
+    if (source.kind === 'odoo' || (source.kind === 'odoo-or-etl' && odooValue !== null)) {
+      const expiry = column.key === 'expiring' ? stock?.earliest_expiry : null;
+      const title = typeof expiry === 'string' && expiry !== '-' ? `Earliest expiry: ${expiry}` : undefined;
+      return <StockCell key={column.key} value={odooValue} title={title} />;
+    }
+
+    const indicator = slug ? `${source.prefix}${slug}` : undefined;
+    return (
+      <ClickCell
+        key={column.key}
+        value={indicator ? moh643Data[indicator] : null}
+        indicator={indicator}
+        label={`${rowLabel} — ${source.prefix === 'tests_' ? 'tests done' : 'quantity used'}`}
+        onOpen={openRegister}
+      />
+    );
   };
 
   return (
@@ -110,7 +172,7 @@ const Moh643Component: React.FC = () => {
                   Name of the facility: <strong>{facility}</strong>
                 </td>
                 <td>
-                  MFL code: <strong></strong>
+                  MFL code: <strong>{stockCompany?.mfl_code ?? ''}</strong>
                 </td>
                 <td>
                   County: <strong></strong>
@@ -161,38 +223,13 @@ const Moh643Component: React.FC = () => {
                   );
                 }
 
-                const testsIndicator = row.slug ? `tests_${row.slug}` : undefined;
-                const qtyIndicator = row.slug ? `qty_used_${row.slug}` : undefined;
+                const stock = stockLines[row.khisId];
 
                 return (
                   <tr key={row.label}>
                     <td className={styles.commodity}>{row.label}</td>
                     <td className={styles.unit}>{row.unit}</td>
-                    {STOCK_COLUMNS.map((column) => {
-                      if (column.key === 'qty_used') {
-                        return (
-                          <ClickCell
-                            key={column.key}
-                            value={qtyIndicator ? moh643Data[qtyIndicator] : null}
-                            indicator={qtyIndicator}
-                            label={`${row.label} — quantity used`}
-                            onOpen={openRegister}
-                          />
-                        );
-                      }
-                      if (column.key === 'tests_done') {
-                        return (
-                          <ClickCell
-                            key={column.key}
-                            value={testsIndicator ? moh643Data[testsIndicator] : null}
-                            indicator={testsIndicator}
-                            label={`${row.label} — tests done`}
-                            onOpen={openRegister}
-                          />
-                        );
-                      }
-                      return <td key={column.key}></td>;
-                    })}
+                    {STOCK_COLUMNS.map((column) => renderCell(column, row.slug, row.label, stock))}
                   </tr>
                 );
               })}
