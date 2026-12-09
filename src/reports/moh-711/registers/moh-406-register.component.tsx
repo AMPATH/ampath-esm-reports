@@ -4,7 +4,7 @@ import { useSession } from '@openmrs/esm-framework';
 
 import styles from '../../../common/report-register/register-table.scss';
 import classNames from 'classnames';
-import { getMoh406PatientList } from '../../../resources/moh-711.resource';
+import { getMoh406Register } from '../../../resources/moh-711.resource';
 import { moh406Columns } from './type';
 import { moh406ExportColumns } from './moh-406.columns';
 import { RegisterLayout, usePatientList } from '../../../common/report-register';
@@ -42,7 +42,7 @@ const Moh406Register: React.FC = () => {
         return Promise.resolve({ results: [], total: 0, isTotalExact: true });
       }
 
-      return getMoh406PatientList({
+      return getMoh406Register({
         startDate,
         endDate,
         locationUuids,

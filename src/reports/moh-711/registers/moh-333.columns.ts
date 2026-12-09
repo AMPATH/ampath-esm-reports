@@ -9,11 +9,11 @@ import { type RegisterColumn } from '../../../common/report-register';
  */
 export const moh333ExportColumns: RegisterColumn[] = [
   { header: 'Date of Admission (dd/mm/yyyy)', value: (row) => row.admission_date ?? '' },
-  { header: 'AMRSID', value: (row) => row.amrsID ?? '' },
-  { header: 'Admission number (yyyy-mm-nnnn) - NUPI', value: (row) => row.admission_number ?? '' },
+  { header: 'CRId', value: (row) => row.cr_id ?? '' },
+  { header: 'Admission number (yyyy-mm-nnnn) - NUPI', value: (row) => row.mat_number ?? '' },
   { header: 'Full Name (First, Middle, surname)', value: (row) => row.full_names ?? '' },
   { header: 'Date of Birth (dd/mm/yyyy) - Age', value: (row) => row.date_of_birth ?? '' },
-  { header: 'County/ Subcounty', value: (row) => row.subcounty_county ?? '' },
+  { header: 'County/ Subcounty', value: (row) => row.county_sub_county ?? '' },
   { header: 'Village/ Estate/ Land mark - Phone number', value: (row) => row.village_estate_landmark ?? '' },
   {
     header: 'Marital Status 1 = Married 2 = Widowed 3 = Single 4 = Divorced 5 = Separated',
@@ -22,7 +22,7 @@ export const moh333ExportColumns: RegisterColumn[] = [
   { header: 'Parity (X+Y)', value: (row) => row.parity ?? '' },
   { header: 'Gravidae', value: (row) => row.gravidae ?? '' },
   { header: 'No. of ANC visits', value: (row) => row.no_of_anc_visits ?? '' },
-  { header: 'Date of Last Menstrual Period (LMP) (dd/mm/yyyy)', value: (row) => row.lmp ?? '' },
+  { header: 'Date of Last Menstrual Period (LMP) (dd/mm/yyyy)', value: (row) => row.last_lmp_date ?? '' },
   { header: 'Estimated Date of Delivery (EDD) (dd/mm/yyyy)', value: (row) => row.edd ?? '' },
   { header: 'Diagnosis', value: (row) => row.diagnosis ?? '' },
   { header: 'Delivery - Duration of labour (hours)', value: (row) => row.duration_of_labour ?? '' },
@@ -43,7 +43,7 @@ export const moh333ExportColumns: RegisterColumn[] = [
   { header: 'Delivery - Blood loss (mls)', value: (row) => row.blood_loss ?? '' },
   {
     header: "Delivery - Mother's status after Delivery (Alive/ Dead)",
-    value: (row) => row.mother_status_after_delivery ?? '',
+    value: (row) => row.mothers_status_after_delivery ?? '',
   },
   {
     header: 'Delivery - Maternal deaths Notified (Y/N/NA) - Date Death notified',
@@ -52,7 +52,7 @@ export const moh333ExportColumns: RegisterColumn[] = [
   {
     header:
       'Delivery - Delivery Complications 1=A.P.H. (Ante Partum Haemorrhage); 2=P.P.H. (Post Partum Haemorrhage); 3= Eclampsia; 4=Ruptured Uterus; 5=Obstructed labour; 6=Sepsis 7= NA',
-    value: (row) => row.delivery_complications ?? '',
+    value: (row) => row.delivery_complication ?? '',
   },
   { header: 'APGAR Score', value: (row) => row.apgar_score ?? '' },
   { header: 'Birth Outcome (LB/FSB/ MSB)', value: (row) => row.birth_outcome ?? '' },
@@ -63,12 +63,15 @@ export const moh333ExportColumns: RegisterColumn[] = [
     value: (row) => row.initiated_on_bf_less_one_hour ?? '',
   },
   { header: 'TEO given at birth? (Y/N)', value: (row) => row.teo_given_at_birth ?? '' },
-  { header: 'Chlorhexidine applied on cord stump (Y/N)', value: (row) => row.chlorhexdine_applied_on_cord_stump ?? '' },
+  {
+    header: 'Chlorhexidine applied on cord stump (Y/N)',
+    value: (row) => row.chlorhexidine_applied_on_cord_stump ?? '',
+  },
   {
     header: 'Birth with deformity (Y/N) - 1- congenital syphilis. 2- spina bifida, 3- Hydrocephalus, 4- Talipes',
     value: (row) => row.birth_with_deformity ?? '',
   },
-  { header: 'Given Vitamin K (Y/N)', value: (row) => row.given_vitamin_k ?? '' },
+  { header: 'Given Vitamin K (Y/N)', value: (row) => row.vitamin_k_given ?? '' },
   {
     header: 'VDRL/ RPR Results (Specify 1-VDRL 2-RPR 3-Duo testing) - (P/N/ND)',
     value: (row) => row.duo_test_result ?? '',
@@ -87,26 +90,26 @@ export const moh333ExportColumns: RegisterColumn[] = [
   },
   {
     header: 'Baby - HIV Result Maternity (N/P/Inc/U/NA) - Initial/Retest/ NA',
-    value: (row) => row.hiv_test_results_maternity ?? '',
+    value: (row) => row.hiv_result_maternity ?? '',
   },
   { header: 'Maternal HAART - Start at Maternity - (Y/N/NA)', value: (row) => row.maternal_haart ?? '' },
   { header: 'Infant Prophylaxis - (Y/N/NA)', value: (row) => row.infant_prophylaxis ?? '' },
   { header: 'Partner Tested for HIV - (Y/N/NA)', value: (row) => row.partner_tested_for_hiv ?? '' },
   { header: 'Counselled on infant feeding (Y/N/NA)', value: (row) => row.counselled_on_infant_feeding ?? '' },
-  { header: 'Delivery Conducted by (Enter Name)', value: (row) => row.deleivery_conducted_by ?? '' },
+  { header: 'Delivery Conducted by (Enter Name)', value: (row) => row.delivery_conducted_by ?? '' },
   { header: 'Birth Notification Number', value: (row) => row.birth_notification_number ?? '' },
   { header: 'Discharge - Date (dd/mm/yyyy)', value: (row) => row.discharge_date ?? '' },
-  { header: 'Discharge - Status of Baby A= Alive D= Dead', value: (row) => row.discharge_status_of_baby ?? '' },
+  { header: 'Discharge - Status of Baby A= Alive D= Dead', value: (row) => row.discharge_status ?? '' },
   {
     header: 'Referral - From - 1= From Community Unit, 2= From Another Health Facility, 3=Not Applicable',
-    value: (row) => row.referrals_from ?? '',
+    value: (row) => row.referral_from ?? '',
   },
   {
     header:
       'Referral - To - 1= To Community Unit, 2=Referred to HIV preventive services 3=Another Health Facility, 4=Not Applicable',
-    value: (row) => row.referrals_to ?? '',
+    value: (row) => row.referred_to ?? '',
   },
-  { header: 'Referral - Reason for referral', value: (row) => row.reasons_for_refferal ?? '' },
+  { header: 'Referral - Reason for referral', value: (row) => row.reason_for_referral ?? '' },
   { header: 'Comments', value: (row) => row.comments ?? '' },
   { header: 'Nupi', value: (row) => row.nupi ?? '' },
   { header: 'Age', value: (row) => row.age ?? '' },

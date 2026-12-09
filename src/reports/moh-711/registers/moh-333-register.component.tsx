@@ -4,7 +4,7 @@ import { useSession } from '@openmrs/esm-framework';
 
 import styles from '../../../common/report-register/register-table.scss';
 import classNames from 'classnames';
-import { getMoh333PatientList } from '../../../resources/moh-711.resource';
+import { getMoh333Register } from '../../../resources/moh-711.resource';
 import { moh333Columns } from './type';
 import { moh333ExportColumns } from './moh-333.columns';
 import { RegisterLayout, usePatientList } from '../../../common/report-register';
@@ -41,7 +41,7 @@ const Moh333Register: React.FC = () => {
         return Promise.resolve({ results: [], total: 0, isTotalExact: true });
       }
 
-      return getMoh333PatientList({
+      return getMoh333Register({
         startDate,
         endDate,
         locationUuids,
@@ -550,19 +550,21 @@ const Moh333Register: React.FC = () => {
                         {row.admission_date ? new Date(row.admission_date).toLocaleDateString('en-GB') : ''}
                       </td>
                       <td rowSpan={2}>{row.cr_id}</td>
-                      <td>{row.admission_number}</td>
+                      <td>{row.mat_number}</td>
                       <td rowSpan={2}>{row.full_names}</td>
 
                       <td>{row.date_of_birth ? new Date(row.date_of_birth).toLocaleDateString('en-GB') : ''}</td>
 
-                      <td rowSpan={2}>{row.subcounty_county}</td>
+                      <td rowSpan={2}>{row.county_sub_county}</td>
                       <td>{row.village_estate_landmark}</td>
                       <td rowSpan={2}>{row.marital_status}</td>
                       <td rowSpan={2}>{row.parity}</td>
                       <td rowSpan={2}>{row.gravidae}</td>
                       <td rowSpan={2}>{row.no_of_anc_visits}</td>
 
-                      <td rowSpan={2}>{row.lmp ? new Date(row.lmp).toLocaleDateString('en-GB') : ''}</td>
+                      <td rowSpan={2}>
+                        {row.last_lmp_date ? new Date(row.last_lmp_date).toLocaleDateString('en-GB') : ''}
+                      </td>
 
                       <td rowSpan={2}>{row.edd ? new Date(row.edd).toLocaleDateString('en-GB') : ''}</td>
 
@@ -585,7 +587,7 @@ const Moh333Register: React.FC = () => {
 
                       <td>{row.maternal_deaths_notified}</td>
 
-                      <td rowSpan={2}>{row.delivery_complications}</td>
+                      <td rowSpan={2}>{row.delivery_complication}</td>
                       <td rowSpan={2}>{row.apgar_score}</td>
                       <td rowSpan={2}>{row.birth_outcome}</td>
                       <td rowSpan={2}>{row.birth_weight}</td>
@@ -598,7 +600,7 @@ const Moh333Register: React.FC = () => {
                       <td>{row.birth_with_deformity}</td>
                       <td rowSpan={2}>{row.vitamin_k_given}</td>
 
-                      <td>{row.rpr_vdrl_duo_results}</td>
+                      <td>{row.duo_test_result}</td>
 
                       <td rowSpan={2}>
                         {row.hiv_test_1_kit_name} / {row.hiv_test_1_lot_no} /{' '}
@@ -621,24 +623,24 @@ const Moh333Register: React.FC = () => {
                           : ''}
                       </td>
 
-                      <td>{row.hiv_results}</td>
+                      <td>{row.hiv_result_maternity}</td>
 
                       <td rowSpan={2}>{row.maternal_haart}</td>
                       <td rowSpan={2}>{row.infant_prophylaxis}</td>
                       <td rowSpan={2}>{row.partner_tested_for_hiv}</td>
                       <td rowSpan={2}>{row.counselled_on_infant_feeding}</td>
-                      <td rowSpan={2}>{row.deleivery_conducted_by}</td>
+                      <td rowSpan={2}>{row.delivery_conducted_by}</td>
                       <td rowSpan={2}>{row.birth_notification_number}</td>
 
                       <td rowSpan={2}>
                         {row.discharge_date ? new Date(row.discharge_date).toLocaleDateString('en-GB') : ''}
                       </td>
 
-                      <td rowSpan={2}>{row.discharge_status_of_baby}</td>
-                      <td rowSpan={2}>{row.referrals_from}</td>
-                      <td rowSpan={2}>{row.referrals_to}</td>
-                      <td rowSpan={2}>{row.reasons_for_refferal}</td>
-                      <td rowSpan={2}>{row.remarks}</td>
+                      <td rowSpan={2}>{row.discharge_status}</td>
+                      <td rowSpan={2}>{row.referral_from}</td>
+                      <td rowSpan={2}>{row.referred_to}</td>
+                      <td rowSpan={2}>{row.reason_for_referral}</td>
+                      <td rowSpan={2}>{row.comments}</td>
                     </tr>
 
                     <tr>
