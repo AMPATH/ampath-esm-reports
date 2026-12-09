@@ -41,7 +41,11 @@ const MATERNITY_LINELIST_COLUMNS: LinelistColumn[] = [
   { header: 'APGAR Score', field: 'apgar_score' },
   { header: 'Birth Outcome', field: 'birth_outcome' },
   { header: 'HIV Results', field: 'hiv_result_maternity' },
-  { header: 'Date of HIV Testing', field: 'date_of_hiv_test' },
+  {
+    header: 'Date of HIV Testing',
+    value: (row) => formatDate(row.date_of_hiv_test),
+    sortValue: (row) => row.date_of_hiv_test,
+  },
   { header: 'Birth Weight (Grams)', field: 'birth_weight' },
   { header: 'Initiated Breastfeeding Within 1 Hour', field: 'initiated_on_bf_in_1_hour' },
   { header: 'Kangaroo Mother Care (KMC)', field: 'kangaroo_mother_care' },
@@ -49,7 +53,6 @@ const MATERNITY_LINELIST_COLUMNS: LinelistColumn[] = [
   { header: 'Chlorhexidine Applied on Cord Stump', field: 'chlorhexidine_applied_on_cord_stamp' },
   { header: 'Baby Born with Deformity', field: 'birth_with_deformity' },
   { header: 'Vitamin K Given', field: 'vitamin_k_given' },
-  { header: 'HIV Status', field: 'hiv_result_maternity' },
   {
     header: 'Date of Discharge',
     value: (row) => formatDate(row.discharge_date),
