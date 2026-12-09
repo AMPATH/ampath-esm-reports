@@ -100,6 +100,8 @@ const CareAndTreatmentReport: React.FC<CareAndTreatmentReportProps> = ({ report 
     params.set('startDate', period.startDate);
     params.set('endDate', period.endDate);
     params.set('locationUuids', locationUuids);
+    /* the figure clicked, so the linelist can show how much of it has loaded */
+    params.set('n', String(count(cell)));
     navigate(`${CARE_AND_TREATMENT_LINELIST_PATH}?${params}`);
   };
 

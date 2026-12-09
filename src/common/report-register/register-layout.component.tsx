@@ -1,5 +1,5 @@
 import React from 'react';
-import { Breadcrumb, BreadcrumbItem, Button, Layer, Pagination } from '@carbon/react';
+import { Breadcrumb, BreadcrumbItem, Button, Layer, Pagination, ProgressBar } from '@carbon/react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Calendar, Document, Download, Location } from '@carbon/react/icons';
 import { formatDate } from '@openmrs/esm-framework';
@@ -45,6 +45,11 @@ interface RegisterLayoutProps {
    */
   locationClinics?: string[];
   isLoading: boolean;
+  /**
+   * How far a list fetched in batches has loaded: the rows so far and, when
+   * known, how many there are. Shown as a progress bar while loading.
+   */
+  loadProgress?: { loaded: number; expected?: number };
   /** `true` once loaded with nothing to show */
   isEmpty: boolean;
   /** Paging state from `usePatientList` */
@@ -79,6 +84,29 @@ interface RegisterLayoutProps {
  */
 const GENDERS: Record<string, string> = { M: 'Male', F: 'Female' };
 
+/**
+ * The rows loaded so far, out of those expected. Indeterminate until the first
+ * batch is in -- the first query is the slow one -- or when the size is unknown.
+ */
+const LoadProgress: React.FC<{ loaded: number; expected?: number }> = ({ loaded, expected }) => {
+  const known = typeof expected === 'number' && expected > 0;
+  const total = known ? expected.toLocaleString() : '';
+  const percent = known && loaded > 0 ? Math.min(Math.round((loaded / expected) * 100), 100) : null;
+  const helperText =
+    loaded > 0
+      ? `${loaded.toLocaleString()}${known ? ` of ${total}` : ''} clients loaded`
+      : `Fetching ${known ? `${total} ` : ''}clients…`;
+  return (
+    <ProgressBar
+      className={styles.loadProgress}
+      label={percent === null ? 'Loading clients' : `Loading clients · ${percent}%`}
+      helperText={helperText}
+      max={known ? expected : undefined}
+      value={known && loaded > 0 ? Math.min(loaded, expected) : undefined}
+    />
+  );
+};
+
 const RegisterLayout: React.FC<RegisterLayoutProps> = ({
   parentLabel,
   parentPath,
@@ -89,6 +117,7 @@ const RegisterLayout: React.FC<RegisterLayoutProps> = ({
   location,
   locationClinics = [],
   isLoading,
+  loadProgress,
   isEmpty,
   page,
   pageSize,
@@ -245,6 +274,8 @@ const RegisterLayout: React.FC<RegisterLayoutProps> = ({
           )}
         </div>
       )}
+
+      {isLoading && loadProgress && <LoadProgress {...loadProgress} />}
 
       {isLoading && <RegisterSkeleton />}
 

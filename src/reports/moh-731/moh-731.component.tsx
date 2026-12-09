@@ -77,7 +77,14 @@ const Moh731Report: React.FC<Moh731Props> = () => {
      old figures would otherwise be shown, and labelled, as the new location's. */
   const { isForCurrentLocation, hasLocationChanged, markGenerated } = useGeneratedLocation('moh731Location');
   const isReportGenerated = hasReportData(moh731Data) && isForCurrentLocation;
-  const openSummaryLinelist = useOpenMoh731Linelist(startDate, endDate, locationUuids ?? '', 'summary', summarySection);
+  const openSummaryLinelist = useOpenMoh731Linelist(
+    startDate,
+    endDate,
+    locationUuids ?? '',
+    'summary',
+    summarySection,
+    moh731Data,
+  );
 
   /* The sign-off records who produced the return and when. Designation and
      signature stay blank -- those are filled in by hand on the printed sheet. */

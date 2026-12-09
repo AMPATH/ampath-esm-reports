@@ -1124,3 +1124,11 @@ export const MOH_731_INDICATORS: Record<string, Moh731Indicator> = {
     section: 'pep',
   },
 };
+
+/** The value of a figure, or the sum of a total's figures, by code; 0 where the report has none */
+export function moh731Sum(data: Record<string, unknown> | undefined, codes: string[]) {
+  return codes.reduce((total, code) => {
+    const indicator = MOH_731_INDICATORS[code]?.indicator;
+    return total + Number((data && indicator && data[indicator]) || 0);
+  }, 0);
+}
