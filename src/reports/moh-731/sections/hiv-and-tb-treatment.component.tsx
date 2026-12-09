@@ -20,7 +20,7 @@ const HivAndTBTreatmentComponent: React.FC<HivAndTBTreatmentComponentProps> = ({
   locationUuids,
   footer,
 }) => {
-  const openLinelist = useOpenMoh731Linelist(startDate, endDate, locationUuids);
+  const openLinelist = useOpenMoh731Linelist(startDate, endDate, locationUuids, undefined, undefined, MOH731Data);
   return (
     <>
       <h5 className={styles.sectionHeader}>3. HIV and TB treatment</h5>

@@ -17,7 +17,7 @@ const HivTestingandPreExposusreProphylaxis: React.FC<HivTestingandPreExposusrePr
   endDate,
   locationUuids,
 }) => {
-  const openLinelist = useOpenMoh731Linelist(startDate, endDate, locationUuids);
+  const openLinelist = useOpenMoh731Linelist(startDate, endDate, locationUuids, undefined, undefined, MOH731Data);
   return (
     <div className={styles.flexRow}>
       <div className={styles.flexColumn}>

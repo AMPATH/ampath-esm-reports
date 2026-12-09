@@ -21,6 +21,46 @@ const nupi: LinelistColumn = { header: 'NUPI', field: 'upi_number', text: true }
 const sex: LinelistColumn = { header: 'Sex', field: 'gender' };
 const age: LinelistColumn = { header: 'Age', field: 'age' };
 const phoneNumber: LinelistColumn = { header: 'Phone Number', field: 'phone_number', text: true };
+/* the clinic the client was seen at, on every linelist, to tell the facility's clinics apart */
+const clinic: LinelistColumn = { header: 'Clinic', field: 'location' };
+
+/* Section 3's linelists: the client's latest CD4 (a count, or a lateral flow
+   <200 / >200), viral load, blood pressure, RBS, weight, height and WHO stage
+   up to the end of the period */
+const labColumns: LinelistColumn[] = [
+  { header: 'CD4', field: 'cd4' },
+  { header: 'CD4 Date', value: (row) => formatDate(row.cd4_date), sortValue: (row) => row.cd4_date },
+  { header: 'VL', field: 'vl' },
+  { header: 'VL Date', value: (row) => formatDate(row.vl_date), sortValue: (row) => row.vl_date },
+  /* the latest blood pressure (systolic and diastolic from one visit, from the
+     raw obs, so triage readings count) and random blood sugar
+     (etl.flat_labs_and_imaging) up to the end of the period */
+  { header: 'Systolic', field: 'bp_systolic' },
+  { header: 'Diastolic', field: 'bp_diastolic' },
+  { header: 'BP Date', value: (row) => formatDate(row.bp_date), sortValue: (row) => row.bp_date },
+  { header: 'RBS', field: 'rbs' },
+  { header: 'RBS Date', value: (row) => formatDate(row.rbs_date), sortValue: (row) => row.rbs_date },
+  /* the latest weight and height (from the raw obs) and WHO stage (on the HIV summary) */
+  { header: 'Weight (kg)', field: 'weight' },
+  { header: 'Height (cm)', field: 'height' },
+  { header: 'WHO Stage', field: 'who_stage' },
+];
+
+/* Section 3's linelists: the client's TPT start and completion dates (from the
+   HIV monthly dataset for the month) and regimen (the TPT drug on the HIV summary) */
+const tptColumns: LinelistColumn[] = [
+  {
+    header: 'TPT Start Date',
+    value: (row) => formatDate(row.tpt_start_date),
+    sortValue: (row) => row.tpt_start_date,
+  },
+  { header: 'TPT Regimen', field: 'tpt_regimen' },
+  {
+    header: 'TPT Completion Date',
+    value: (row) => formatDate(row.tpt_completion_date),
+    sortValue: (row) => row.tpt_completion_date,
+  },
+];
 
 /**
  * The linelist definition behind each part of the MOH 731 sheet.
@@ -78,7 +118,7 @@ export const MOH_731_LINELIST_SECTIONS = {
         value: (row) => formatDate(row.arv_first_regimen_start_date),
         sortValue: (row) => row.arv_first_regimen_start_date,
       },
-      { header: 'Location', field: 'location' },
+      { header: 'Clinic', field: 'location' },
       { header: 'Entered By', field: 'entered_by' },
       /* Available from the Columns menu */
       { header: 'Encounter Type', field: 'encounter_type', hidden: true },
@@ -122,7 +162,7 @@ export const MOH_731_LINELIST_SECTIONS = {
       { header: 'HIV Test', field: 'hiv_test' },
       { header: 'STI', field: 'has_sti' },
       { header: 'STI Signs', field: 'sti_signs', wrap: true },
-      { header: 'Location', field: 'location' },
+      { header: 'Clinic', field: 'location' },
       { header: 'Entered By', field: 'entered_by' },
       /* Available from the Columns menu */
       { header: 'Encounter Type', field: 'encounter_type', hidden: true },
@@ -162,7 +202,7 @@ export const MOH_731_LINELIST_SECTIONS = {
       },
       { header: 'Infant Prophylaxis Dispensed', field: 'infant_prophylaxis_dispensed' },
       { header: 'Infant Prophylaxis Regimen', field: 'infant_prophylaxis_regimen' },
-      { header: 'Location', field: 'location' },
+      { header: 'Clinic', field: 'location' },
       { header: 'Entered By', field: 'entered_by' },
       /* Available from the Columns menu */
       { header: 'Encounter Type', field: 'encounter_type', hidden: true },
@@ -214,7 +254,7 @@ export const MOH_731_LINELIST_SECTIONS = {
         sortValue: (row) => row.hbv_test_date,
       },
       { header: 'HBV Recorded On', field: 'hbv_encounter_types' },
-      { header: 'Location', field: 'location' },
+      { header: 'Clinic', field: 'location' },
       { header: 'Entered By', field: 'entered_by' },
       /* Available from the Columns menu */
       { header: 'Encounter Type', field: 'encounter_type', hidden: true },
@@ -255,7 +295,7 @@ export const MOH_731_LINELIST_SECTIONS = {
         value: (row) => formatDate(row.arv_first_regimen_start_date),
         sortValue: (row) => row.arv_first_regimen_start_date,
       },
-      { header: 'Location', field: 'location' },
+      { header: 'Clinic', field: 'location' },
       { header: 'Entered By', field: 'entered_by' },
       /* Available from the Columns menu */
       { header: 'Encounter Type', field: 'encounter_type', hidden: true },
@@ -291,7 +331,7 @@ export const MOH_731_LINELIST_SECTIONS = {
       { header: 'Feeding Method', field: 'feeding_methods', wrap: true },
       { header: 'Feeding Category', field: 'feeding_category' },
       { header: 'MOH 731 Code', field: 'moh731_code' },
-      { header: 'Location', field: 'location' },
+      { header: 'Clinic', field: 'location' },
       { header: 'Entered By', field: 'entered_by' },
       /* Available from the Columns menu */
       { header: 'Encounter Type', field: 'encounter_type', hidden: true },
@@ -331,7 +371,9 @@ export const MOH_731_LINELIST_SECTIONS = {
         sortValue: (row) => row.last_visit_date,
       },
       { header: 'RTC Date', value: (row) => formatDate(row.rtc_date), sortValue: (row) => row.rtc_date },
-      { header: 'Location', field: 'location' },
+      ...tptColumns,
+      ...labColumns,
+      { header: 'Clinic', field: 'location' },
       /* Available from the Columns menu */
       {
         header: 'Enrollment Date',
@@ -341,13 +383,6 @@ export const MOH_731_LINELIST_SECTIONS = {
       },
       { header: 'Transfer In This Month', field: 'transfer_in', hidden: true },
       { header: 'Pregnant', field: 'pregnant', hidden: true },
-      { header: 'Latest VL', field: 'vl_1', hidden: true },
-      {
-        header: 'Latest VL Date',
-        value: (row) => formatDate(row.vl_1_date),
-        sortValue: (row) => row.vl_1_date,
-        hidden: true,
-      },
       {
         header: 'Date of Birth',
         value: (row) => formatDate(row.birthdate),
@@ -380,11 +415,7 @@ export const MOH_731_LINELIST_SECTIONS = {
         sortValue: (row) => row.tb_screening_date,
       },
       { header: 'TB Screening Result', field: 'tb_screening_result' },
-      {
-        header: 'TPT Start Date',
-        value: (row) => formatDate(row.ipt_start_date),
-        sortValue: (row) => row.ipt_start_date,
-      },
+      ...tptColumns,
       { header: 'DSD Status', field: 'dsd_status' },
       { header: 'DSD Model', field: 'dsd_model' },
       {
@@ -397,18 +428,19 @@ export const MOH_731_LINELIST_SECTIONS = {
         value: (row) => formatDate(row.last_visit_date),
         sortValue: (row) => row.last_visit_date,
       },
-      { header: 'Location', field: 'location' },
+      ...labColumns,
+      { header: 'Clinic', field: 'location' },
     ],
   },
   art: {
     title: 'HIV Treatment',
     fetchPatientList: getMoh366PatientList,
-    columns: [cccNumber, name, nupi, sex, age, phoneNumber],
+    columns: [cccNumber, name, nupi, sex, age, phoneNumber, clinic],
   },
   tb: {
     title: 'TB Screening, TPT and HIV in TB Clinic',
     fetchPatientList: getMoh366PatientList,
-    columns: [cccNumber, name, nupi, sex, age, phoneNumber],
+    columns: [cccNumber, name, nupi, sex, age, phoneNumber, clinic],
   },
   /* 3.6 Nutrition and HIV (HV03-037 to HV03-060): one row per client, their
      latest SAM / MAM status in the period, from the ETL's nutrition dataset
@@ -440,9 +472,11 @@ export const MOH_731_LINELIST_SECTIONS = {
         sortValue: (row) => row.art_start_date,
       },
       { header: 'RTC Date', value: (row) => formatDate(row.rtc_date), sortValue: (row) => row.rtc_date },
+      ...tptColumns,
+      ...labColumns,
       { header: 'HIV Clinic', field: 'hiv_clinic', hidden: true },
       { header: 'Encounter Type', field: 'encounter_type', hidden: true },
-      { header: 'Location', field: 'location' },
+      { header: 'Clinic', field: 'location' },
       { header: 'Entered By', field: 'entered_by', hidden: true },
     ],
   },
@@ -465,7 +499,7 @@ export const MOH_731_LINELIST_SECTIONS = {
       { header: 'Age', field: 'age' },
       { header: 'Exposure Type', field: 'exposure_type' },
       { header: 'PEP Given', field: 'pep_given_status' },
-      { header: 'Location', field: 'location' },
+      { header: 'Clinic', field: 'location' },
       { header: 'Entered By', field: 'entered_by' },
     ],
   },

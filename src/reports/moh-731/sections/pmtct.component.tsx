@@ -12,7 +12,7 @@ interface PmtctComponentProps {
 }
 
 const PmtctComponent: React.FC<PmtctComponentProps> = ({ MOH731Data, startDate, endDate, locationUuids }) => {
-  const openLinelist = useOpenMoh731Linelist(startDate, endDate, locationUuids);
+  const openLinelist = useOpenMoh731Linelist(startDate, endDate, locationUuids, undefined, undefined, MOH731Data);
   return (
     <>
       <div className={styles.flexRow}>

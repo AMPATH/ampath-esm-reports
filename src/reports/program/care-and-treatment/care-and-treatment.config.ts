@@ -207,10 +207,14 @@ export const CARE_AND_TREATMENT_SECTIONS: ReportSection[] = [
     number: '1.4',
     title: 'TX_PVLS',
     shortTitle: 'TX_PVLS',
-    note: 'TX_PVLS: each eligible client’s latest viral load in the past 12 months.',
+    note: 'TX_PVLS: Eligible for Viral Load = due for a viral load by the end of the period (Kenya guidelines): on ART 3 months or more with no viral load since starting ART; pregnant or breastfeeding with no viral load yet; or the latest viral load is 3 months old if 200 copies/ml or more, 6 months old if pregnant or breastfeeding, otherwise 12 months old. Latest viral load: each client’s latest result, if done in the past 12 months.',
     groups: [
       {
-        rows: [CURRENT_ON_ART, { label: 'Eligible for Viral Load', indicators: ['vl_eligible'], strong: true }],
+        rows: [
+          CURRENT_ON_ART,
+          { label: 'Eligible for Viral Load', indicators: ['vl_eligible'], strong: true },
+          { label: 'Not eligible for Viral Load', indicators: ['vl_not_eligible'], strong: true },
+        ],
       },
       {
         title: 'Latest viral load',
@@ -237,7 +241,7 @@ export const CARE_AND_TREATMENT_SECTIONS: ReportSection[] = [
     number: '1.5',
     title: 'TX_RTT (returned to treatment) - Monthly',
     shortTitle: 'TX_RTT',
-    note: 'TX_RTT: back on ART this month after being a defaulter or lost to follow-up last month. The interruption runs from the missed appointment to the return, and the CD4 is one done since the missed appointment.',
+    note: 'TX_RTT: back on ART this month after being a defaulter or lost to follow-up last month. The interruption runs from the missed appointment to the return, and the CD4 is the latest (a count or a lateral flow), if done since the missed appointment.',
     groups: [
       {
         rows: [
@@ -310,7 +314,7 @@ export const CARE_AND_TREATMENT_SECTIONS: ReportSection[] = [
       {
         rows: [
           { label: 'TX_Curr MCH', indicators: ['tx_curr'], strong: true },
-          { label: 'Eligible for Viral Load in the last 12 months', indicators: ['vl_eligible'] },
+          { label: 'Eligible for Viral Load', indicators: ['vl_eligible'] },
         ],
       },
       { title: 'Pregnant', rows: pmtctViralLoads('pregnant') },

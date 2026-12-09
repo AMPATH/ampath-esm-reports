@@ -7,6 +7,10 @@ import { useFacility } from '../../../common/report-header';
 import { MOH_731_INDICATORS } from './moh-731-indicators';
 import { MOH_731_LINELIST_SECTIONS } from './moh-731-linelist-sections';
 
+/* A total's figures are read in large requests: each request runs the whole figure's
+   query to find its page, so a few large requests load far faster than many small ones */
+const LARGE_BATCH = 5000;
+
 const GENDERS: Record<string, string> = { M: 'Male', F: 'Female' };
 
 /**
@@ -29,6 +33,9 @@ const Moh731Linelist: React.FC = () => {
   const startDate = searchParams.get('startDate');
   const endDate = searchParams.get('endDate');
   const locationUuids = searchParams.get('locationUuids');
+  /* the figure clicked, for the progress bar and to fetch it in a few pages at once */
+  const n = Number(searchParams.get('n'));
+  const expected = Number.isFinite(n) && n > 0 ? n : undefined;
 
   /* the rows cover the whole facility (as the figures do), so it is named by
      its parent location, e.g. MTRH, with the clinics it includes; the
@@ -41,7 +48,7 @@ const Moh731Linelist: React.FC = () => {
   const figure = parts.every((part) => part && part.section === parts[0].section) ? parts[0] : undefined;
   const section = figure ? MOH_731_LINELIST_SECTIONS[figure.section] : undefined;
 
-  const { rows, isLoading } = useAllRows(
+  const { rows, isLoading, loadedCount } = useAllRows(
     section
       ? parts.map(
           (part) =>
@@ -58,6 +65,7 @@ const Moh731Linelist: React.FC = () => {
         )
       : () => Promise.resolve({ results: [], total: 0, isTotalExact: true }),
     [code, totalCodes.join(','), startDate, endDate, locationUuids],
+    { expected, batchSize: LARGE_BATCH },
   );
 
   /* A figure can start some of its section's hidden columns visible. It keeps
@@ -90,6 +98,7 @@ const Moh731Linelist: React.FC = () => {
       location={facility.name}
       locationClinics={facility.clinics}
       isLoading={isLoading}
+      loadProgress={{ loaded: loadedCount, expected }}
       isEmpty={rows.length === 0}
     >
       {section && (

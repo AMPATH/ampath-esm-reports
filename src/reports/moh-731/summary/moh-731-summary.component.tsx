@@ -4,7 +4,7 @@ import { Button, Tab, TabList, TabPanel, TabPanels, Tabs, Toggle } from '@carbon
 import { Download } from '@carbon/react/icons';
 
 import { columnsToCsv, downloadCsv } from '../../../common/report-register';
-import { MOH_731_INDICATORS } from '../linelist/moh-731-indicators';
+import { moh731Sum } from '../linelist/moh-731-indicators';
 import { type Moh731LinelistTotal } from '../linelist/use-open-moh-731-linelist';
 import {
   MOH_731_SUMMARY,
@@ -27,15 +27,6 @@ interface Moh731SummaryProps {
 }
 
 const SHOW_CODES_KEY = 'ampath-moh731-summary-show-codes';
-
-/** A figure's value, 0 where the report has none */
-const valueOf = (data: Record<string, unknown>, code: string) => {
-  const indicator = MOH_731_INDICATORS[code]?.indicator;
-  return Number((indicator && data[indicator]) || 0);
-};
-
-const sum = (data: Record<string, unknown>, codes: string[]) =>
-  codes.reduce((total, code) => total + valueOf(data, code), 0);
 
 /** The codes a table's Total row adds up: every row that counts towards the total */
 const tableCodes = (table: SummaryTable) =>
@@ -86,7 +77,7 @@ const Moh731Summary: React.FC<Moh731SummaryProps> = ({ data, openLinelist, secti
     if (codes.length === 0) {
       return <span className={styles.none}>–</span>;
     }
-    const amount = sum(data, codes);
+    const amount = moh731Sum(data, codes);
     const code = codes.length === 1 ? codes[0] : undefined;
     return (
       <button
@@ -115,7 +106,7 @@ const Moh731Summary: React.FC<Moh731SummaryProps> = ({ data, openLinelist, secti
                   row: rowLabel(row),
                   column: table.columns[index],
                   code: cell,
-                  value: valueOf(data, cell),
+                  value: moh731Sum(data, [cell]),
                 });
               }
             });
@@ -125,7 +116,7 @@ const Moh731Summary: React.FC<Moh731SummaryProps> = ({ data, openLinelist, secti
               row: rowLabel(row),
               column: 'Total',
               code: row.only ?? '',
-              value: sum(data, rowTotalCodes(row)),
+              value: moh731Sum(data, rowTotalCodes(row)),
             });
           });
           if (table.totalLabel) {
@@ -135,7 +126,7 @@ const Moh731Summary: React.FC<Moh731SummaryProps> = ({ data, openLinelist, secti
               row: table.totalLabel,
               column: 'Total',
               code: '',
-              value: sum(data, tableCodes(table)),
+              value: moh731Sum(data, tableCodes(table)),
             });
           }
         }),
@@ -250,7 +241,7 @@ const Moh731Summary: React.FC<Moh731SummaryProps> = ({ data, openLinelist, secti
                 onClick={() => open(codes, table?.totalLabel ?? headline.label, headline.block)}
               >
                 <span className={styles.headlineLabel}>{headline.label}</span>
-                <span className={styles.headlineValue}>{sum(data, codes).toLocaleString()}</span>
+                <span className={styles.headlineValue}>{moh731Sum(data, codes).toLocaleString()}</span>
               </button>
             );
           })}

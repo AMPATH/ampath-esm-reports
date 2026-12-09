@@ -1,6 +1,8 @@
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { moh731Sum } from './moh-731-indicators';
+
 /** A linelist made of several figures, e.g. a total on the Summary tab */
 export interface Moh731LinelistTotal {
   /** The figures it is made of, by code; they must not overlap */
@@ -16,7 +18,8 @@ export interface Moh731LinelistTotal {
  * beside it (e.g. `HV01-03`), or behind a total made of several figures. What a
  * code lists is defined in `moh-731-indicators.ts`. `view` is the report tab it
  * was opened from, and `section` the Summary section tab, so the breadcrumb
- * returns to them.
+ * returns to them. `data`, the report's figures, gives the linelist the size
+ * of the figure clicked, for its progress bar.
  */
 export function useOpenMoh731Linelist(
   startDate: string,
@@ -24,6 +27,7 @@ export function useOpenMoh731Linelist(
   locationUuids: string,
   view?: 'summary',
   section?: string,
+  data?: Record<string, unknown>,
 ) {
   const navigate = useNavigate();
 
@@ -37,6 +41,9 @@ export function useOpenMoh731Linelist(
         params.set('label', figure.label);
         params.set('block', figure.block);
       }
+      if (data) {
+        params.set('n', String(moh731Sum(data, typeof figure === 'string' ? [figure] : figure.codes)));
+      }
       if (view) {
         params.set('view', view);
       }
@@ -45,6 +52,6 @@ export function useOpenMoh731Linelist(
       }
       navigate(`/moh-731-linelist?${params}`);
     },
-    [navigate, startDate, endDate, locationUuids, view, section],
+    [navigate, startDate, endDate, locationUuids, view, section, data],
   );
 }
