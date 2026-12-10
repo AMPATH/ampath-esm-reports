@@ -207,7 +207,7 @@ export const CARE_AND_TREATMENT_SECTIONS: ReportSection[] = [
     number: '1.4',
     title: 'TX_PVLS',
     shortTitle: 'TX_PVLS',
-    note: 'TX_PVLS: Eligible for Viral Load = due for a viral load by the end of the period (Kenya guidelines): on ART 3 months or more with no viral load since starting ART; pregnant or breastfeeding with no viral load yet; or the latest viral load is 3 months old if 200 copies/ml or more, 6 months old if pregnant or breastfeeding, otherwise 12 months old. Latest viral load: each client’s latest result, if done in the past 12 months.',
+    note: 'TX_PVLS: Eligible for Viral Load = on ART for 3 months or more by the end of the period, when the first viral load is due (Kenya guidelines), whether or not they have a result. Not eligible = newly started on ART: started this month, or less than 3 months before the end of the period. Latest viral load: each client’s latest result, if done in the past 12 months.',
     groups: [
       {
         rows: [
